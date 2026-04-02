@@ -1,0 +1,29 @@
+{
+  "name": "apitest",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/web",
+    "packages/server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @apitest/server\" \"npm run dev -w @apitest/web\"",
+    "build": "npm run build -ws",
+    "test": "npm run test -ws",
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "docker:release:dev": "bash scripts/release-dev-images.sh",
+    "docker:prune:dev": "bash scripts/prune-dev-images.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.23.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.23.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3",
+    "typescript-eslint": "^8.27.0"
+  },
+  "engines": {
+    "node": "20.x"
+  }
+}

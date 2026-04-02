@@ -1,0 +1,6 @@
+FROM apitest-api:offline
+
+WORKDIR /app
+
+COPY packages/server/dist ./packages/server/dist
+COPY packages/server/package.json ./packages/server/package.json

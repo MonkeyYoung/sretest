@@ -1,0 +1,6 @@
+export const MAX_MONITOR_NAME_LENGTH = 64;
+export const MAX_MONITOR_GROUP_NAME_LENGTH = 32;
+export const MAX_MONITOR_URL_LENGTH = 2048;
+export const MAX_MONITOR_HOST_LENGTH = 255;
+export const MAX_BOARD_NAME_LENGTH = 64;
+export const MAX_USERNAME_LENGTH = 32;

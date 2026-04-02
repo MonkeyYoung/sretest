@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: apitest-postgres:offline
+    container_name: apitest-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: apitest
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d apitest"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: ${APITEST_API_IMAGE:-apitest-api:local}
+    build:
+      context: .
+      dockerfile: packages/server/Dockerfile.offline
+    container_name: apitest-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      API_MONITOR_DATABASE_URL: postgres://postgres:postgres@postgres:5432/apitest
+    networks:
+      default:
+        aliases:
+          - apitest-api
+    ports:
+      - "4000:4000"
+
+  web:
+    image: ${APITEST_WEB_IMAGE:-apitest-web:local}
+    build:
+      context: .
+      dockerfile: packages/web/Dockerfile.offline
+    container_name: apitest-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres-data:

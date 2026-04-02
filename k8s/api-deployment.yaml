@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: apitest-api
+  namespace: apitest
+spec:
+  type: ClusterIP
+  selector:
+    app: apitest-api
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apitest-api
+  namespace: apitest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apitest-api
+  template:
+    metadata:
+      labels:
+        app: apitest-api
+    spec:
+      containers:
+        - name: api
+          image: registry.example.com/apitest-api:20260320-001
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: apitest-config
+            - secretRef:
+                name: apitest-secrets
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 4000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 300m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
